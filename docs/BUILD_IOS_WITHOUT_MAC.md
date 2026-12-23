@@ -20,14 +20,24 @@
 
 ## 1. 把项目推送到 GitHub
 
-在项目根目录执行（若已是 Git 仓库，跳过 `git init` 等步骤）：
+本地已经初始化好 Git 仓库并完成初始提交（分支 `main`，提交信息
+`Import QRREC project with iOS unsigned build workflow`），你只需要：
+
+1. 在 GitHub 上新建一个空仓库（不要勾选初始化 README）；
+2. 在项目根目录执行：
 
 ```powershell
-git init
-git add .
-git commit -m "Import QRREC + iOS unsigned build workflow"
-git branch -M main
 git remote add origin https://github.com/<你的账号>/<仓库名>.git
+git push -u origin main
+```
+
+初始提交的作者是占位身份 `QRREC <qrrec@localhost>`。如果想让提交属于你自己，
+在推送前先配置并改写作者（把邮箱换成你 GitHub 账号对应的邮箱）：
+
+```powershell
+git config user.name "你的名字"
+git config user.email "你的邮箱"
+git commit --amend --reset-author --no-edit
 git push -u origin main
 ```
 
