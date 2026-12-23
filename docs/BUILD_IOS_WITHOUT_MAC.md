@@ -81,7 +81,8 @@ git push -u origin main
 
 ## 4. 第一次验证时要注意
 
-现有 V5.1 工程的 `TARGETED_DEVICE_FAMILY = 1`，也就是**只面向 iPhone**。在 iPad 上它会以 iPhone 兼容模式运行（界面会缩放），但相机传输链路是完整的。先确认它能拍照接收，再决定是否做原生 iPad 适配（改成 `1,2`、适配横屏/分屏布局）。
+- 工程部署目标是 **iOS/iPadOS 16.0**。在 iPad 上先确认系统版本：设置 → 通用 → 关于本机 → iPadOS 版本，低于 16 无法安装这个构建。
+- 现有 V5.1 工程的 `TARGETED_DEVICE_FAMILY = 1`，也就是**只面向 iPhone**。在 iPad 上它会以 iPhone 兼容模式运行（界面会缩放），但相机传输链路是完整的。先确认它能拍照接收，再决定是否做原生 iPad 适配（改成 `1,2`、适配横屏/分屏布局）。
 
 另外工程里还写着上游的 `DEVELOPMENT_TEAM = 4544M5YQ4U` 和固定 bundle id。工作流用 `CODE_SIGNING_ALLOWED=NO` 绕过了签名，不影响未签名 IPA；如果你以后用自己的 Mac 在 Xcode 里运行，记得在 Signing & Capabilities 里改成自己的 Team。
 
