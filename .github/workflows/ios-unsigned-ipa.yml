@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # macOS arm64 (macos-latest) runners are heavily queued; the Intel runner
+    # can cross-compile the same arm64 iOS app and has Xcode 26.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - name: Checkout
