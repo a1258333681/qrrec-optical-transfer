@@ -1,0 +1,92 @@
+name: Build iOS unsigned IPA (V5.1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      xcode_version:
+        description: "Xcode version (e.g. latest-stable or 26.0)"
+        required: false
+        default: "latest-stable"
+  push:
+    paths:
+      - "v5.1/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ inputs.xcode_version || 'latest-stable' }}
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcode-select -p
+          cmake --version || true
+
+      - name: Ensure CMake
+        run: |
+          if ! command -v cmake >/dev/null 2>&1; then
+            brew install cmake
+          fi
+
+      - name: Build native libcimbar and fetch OpenCV
+        run: |
+          cd v5.1
+          bash scripts/prepare_native_ios.sh
+
+      - name: Build app unsigned
+        run: |
+          set -euo pipefail
+          mkdir -p build-ios
+          xcodebuild \
+            -project v5.1/ios/OpticalReceiverV51/OpticalReceiverV51.xcodeproj \
+            -target OpticalReceiverV51 \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            SYMROOT="$PWD/build-ios/sym" \
+            OBJROOT="$PWD/build-ios/obj" \
+            CONFIGURATION_BUILD_DIR="$PWD/build-ios" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="$(find build-ios -maxdepth 2 -name 'OpticalReceiverV51.app' -type d | head -n 1)"
+          if [ -z "$APP" ]; then
+            echo "OpticalReceiverV51.app not found" >&2
+            find build-ios -maxdepth 3 -type d -name '*.app' >&2 || true
+            exit 1
+          fi
+          echo "App: $APP"
+          rm -rf build-ios/ipa
+          mkdir -p build-ios/ipa/Payload
+          cp -R "$APP" build-ios/ipa/Payload/
+          (cd build-ios/ipa && zip -qry ../OpticalReceiverV51-unsigned.ipa Payload)
+          ls -l build-ios/OpticalReceiverV51-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpticalReceiverV51-unsigned-ipa
+          path: build-ios/OpticalReceiverV51-unsigned.ipa
+          if-no-files-found: error

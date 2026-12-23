@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+xhs-receiver-probe/
+*.local
+.DS_Store
+.vercel
+xcuserdata/
+*.xcuserstate
+v5.1/ios/OpticalReceiverV51/Dependencies/
+v5.1/native/build/
+build-ios/
