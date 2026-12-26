@@ -56,5 +56,12 @@
     <div id="result" class="v6-result"></div>
     <div class="v6-nav"><span>发送端：</span><a href="./send/">打开 V6 高速发送器</a></div>
     <script type="module" src="./main.ts"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("service worker registration failed", error));
+        });
+      }
+    </script>
   </body>
 </html>

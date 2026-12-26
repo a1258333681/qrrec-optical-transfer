@@ -50,5 +50,12 @@
     <p class="hint">开始后光码会全屏显示。请调高屏幕亮度，并让四个二维码完整进入接收端取景框。</p>
     <section id="stage" class="v6-stage-shell"><button id="stop">结束传输</button><div id="qr-grid"></div></section>
     <script type="module" src="./main.ts"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("../sw.js").catch((error) => console.warn("service worker registration failed", error));
+        });
+      }
+    </script>
   </body>
 </html>
