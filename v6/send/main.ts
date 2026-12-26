@@ -105,12 +105,25 @@ async function begin(): Promise<void> {
     if (now < nextAt) return;
     const frame = tick % frameCount();
     const images: Array<Rendered | null> = [];
+    let frameReady = true;
     for (let lane = 0; lane < parallel; lane++) {
       const packetIndex = packetAt(frame, lane);
-      images.push(packetIndex === undefined ? null : cache.get(packetIndex) ?? null);
+      if (packetIndex === undefined) {
+        // The final display frame can contain fewer than `parallel` packets.
+        // Keep that lane empty instead of waiting forever for a packet that
+        // does not exist.
+        images.push(null);
+        continue;
+      }
+      const rendered = cache.get(packetIndex) ?? null;
+      images.push(rendered);
+      if (!rendered) frameReady = false;
     }
-    if (images.every(Boolean)) {
-      images.forEach((rendered, lane) => rendered && draw(canvases[lane]!, rendered.image));
+    if (frameReady) {
+      images.forEach((rendered, lane) => {
+        if (rendered) draw(canvases[lane]!, rendered.image);
+        else clearCanvas(canvases[lane]!);
+      });
       if (!firstDrawAt) firstDrawAt = now;
       drawn++;
       tick++;
@@ -209,6 +222,9 @@ function buildCanvases(count: ParallelCount): HTMLCanvasElement[] {
 function draw(canvas: HTMLCanvasElement, image: ImageData): void {
   if (canvas.width !== image.width || canvas.height !== image.height) { canvas.width = image.width; canvas.height = image.height; }
   canvas.getContext("2d")!.putImageData(image, 0, 0);
+}
+function clearCanvas(canvas: HTMLCanvasElement): void {
+  canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
 }
 function numberValue(selector: string): number { return Number(($(selector) as HTMLInputElement | HTMLSelectElement).value); }
 function formatBytes(value: number): string { return value < 1048576 ? `${(value / 1024).toFixed(1)} KiB` : `${(value / 1048576).toFixed(2)} MiB`; }
