@@ -59,6 +59,8 @@
 #qr-grid.parallel-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 #qr-grid canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .v6-receiver-controls { width: min(92vw, 520px); display: grid; gap: 10px; }
+.v6-capture-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+.v6-capture-setting select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: #090b10; font: inherit; }
 .v6-preview { aspect-ratio: 1; overflow: hidden; }
 .v6-preview video { height: 100%; object-fit: cover; }
 .v6-preview canvas { display: none; }

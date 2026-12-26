@@ -6,6 +6,7 @@ const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>
 const video = $("#camera") as HTMLVideoElement;
 const canvas = $("#capture") as HTMLCanvasElement;
 const startButton = $("#record") as HTMLButtonElement;
+const captureWidthSelect = $("#capture-width") as HTMLSelectElement;
 const status = $("#status");
 const result = $("#result");
 const bar = $("#bar") as HTMLElement;
@@ -64,10 +65,18 @@ async function start(): Promise<void> {
   }
 }
 
+function selectedCaptureWidth(): number {
+  const value = Number(captureWidthSelect.value);
+  return value === 540 || value === 720 || value === 1080 ? value : 720;
+}
+
 async function openCamera(): Promise<MediaStream> {
-  const exact = { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { exact: 60 } } } as MediaStreamConstraints;
-  try { return await navigator.mediaDevices.getUserMedia(exact); }
-  catch { return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } }); }
+  const width = selectedCaptureWidth();
+  const idealWidth = width >= 1080 ? 1920 : width >= 720 ? 1280 : 960;
+  const idealHeight = width >= 1080 ? 1080 : width >= 720 ? 720 : 540;
+  const preferred = { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: idealWidth }, height: { ideal: idealHeight }, frameRate: { ideal: 30, max: 30 } } } as MediaStreamConstraints;
+  try { return await navigator.mediaDevices.getUserMedia(preferred); }
+  catch { return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: idealWidth }, height: { ideal: idealHeight } } }); }
 }
 
 function capture(run: number): void {
@@ -75,7 +84,7 @@ function capture(run: number): void {
   const frame = () => {
     if (!running || run !== generation) return;
     captured++;
-    const targetWidth = 1080;
+    const targetWidth = selectedCaptureWidth();
     const sourceSide = Math.min(video.videoWidth, video.videoHeight);
     const sx = Math.floor((video.videoWidth - sourceSide) / 2);
     const sy = Math.floor((video.videoHeight - sourceSide) / 2);

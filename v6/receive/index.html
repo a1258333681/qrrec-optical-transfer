@@ -23,7 +23,17 @@
       <div id="cap-wasm"><span></span><small>RaptorQ</small><b>待码流</b></div>
     </section>
 
-    <div class="v6-receiver-controls"><button id="record">开启摄像头接收</button></div>
+    <div class="v6-receiver-controls">
+      <label class="v6-capture-setting" for="capture-width">
+        <span>采集分辨率（低=更快）</span>
+        <select id="capture-width">
+          <option value="540">540 · 最快</option>
+          <option value="720" selected>720 · 推荐</option>
+          <option value="1080">1080 · 最清晰</option>
+        </select>
+      </label>
+      <button id="record">开启摄像头接收</button>
+    </div>
     <p class="hint">首次使用会申请摄像头权限。请让四个二维码完整进入扫描框并保持设备稳定。</p>
 
     <div class="preview v6-preview" id="preview">
